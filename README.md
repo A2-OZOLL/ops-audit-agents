@@ -38,6 +38,23 @@ python -m pip install -r requirements.txt
 python -m pytest -q tests/test_flow.py
 ```
 
+### Offline routing evaluation
+
+After installing the requirements, run from the repository root:
+
+```bash
+python -m scripts.evaluate
+```
+
+Each case prints its expected and observed route after the risk gate. A read-only
+metrics request should execute and reach the auditor, a proposed restart should
+pause for approval without executing, and an ambiguous report should go straight
+to the auditor. Expect `Score: 3/3`; a mismatch or case error exits nonzero.
+
+The fixtures in `scripts/evaluate.py` use scripted model replies, local tool
+stubs and in-memory checkpoints and audit logs. This tests graph routing and policy,
+not model quality. No model server, MCP process or database is needed.
+
 ### Local demo
 
 Use an isolated machine with Docker Compose and simulated data. Copy the example once and pick one profile. For vLLM use an NVIDIA GPU and set `LLM_BASE_URL=http://vllm:8000/v1` in `.env`.
@@ -70,7 +87,7 @@ Swagger UI: http://localhost:8080/docs (use headers `x-api-key` and `x-user`).
 | Ollama | `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_MODEL=qwen2.5:14b` or `llama3.1:8b` |
 
 ## Test coverage and limitations
-- Verified (pytest, 4 tests): full graph, interrupt/resume, default-deny, hallucinated-tool rejection, arg validation,
+- Verified (pytest): full graph, interrupt/resume, default-deny, hallucinated-tool rejection, arg validation,
   real MCP stdio calls, FastAPI auth/roles/four-eyes, 409 on double decision, Postgres checkpoints,
   hash-chain verification + tamper detection, DB immutability trigger.
 - NOT verified: behaviour with real Qwen/Llama output (requires a model runtime), `docker-compose.yml`.
@@ -81,4 +98,4 @@ Swagger UI: http://localhost:8080/docs (use headers `x-api-key` and `x-user`).
 - Execution is at-least-once at node level; add idempotency keys on write tools before production.
 - Auth is API-key + `X-User` header for demo purposes: replace with OIDC/JWT.
 - stdio MCP starts a process per tool call; use `python mcp_servers/ops_tools_server.py --http` and `MCP_SERVER_URL`.
-- Add: Langfuse/OpenTelemetry tracing, eval suite (golden incidents), Slack/Teams approval bot, simple web UI.
+- Add: Langfuse/OpenTelemetry tracing, Slack/Teams approval bot, simple web UI.
