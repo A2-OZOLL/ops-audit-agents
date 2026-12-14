@@ -1,0 +1,332 @@
+{
+  "approve": [
+    {
+      "actor": "demo-operator",
+      "event": "run_created",
+      "payload": {
+        "task": "payments service health check"
+      }
+    },
+    {
+      "actor": "triage_agent",
+      "event": "triage",
+      "payload": {
+        "kind": "incident",
+        "focus": "Review metrics for payments"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "tool_call",
+      "payload": {
+        "args": {
+          "service": "payments"
+        },
+        "tool": "get_metrics",
+        "result": "{\n  \"service\": \"payments\",\n  \"status\": \"degraded\",\n  \"replicas\": 2,\n  \"cpu\": 88,\n  \"mem\": 93,\n  \"error_rate\": 14.7\n}"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "plan_proposed",
+      "payload": {
+        "actions": [
+          {
+            "args": {
+              "service": "payments"
+            },
+            "tool": "restart_service",
+            "rationale": "Simulate a rolling restart for the degraded service. Review the error rate and memory pressure first."
+          }
+        ],
+        "findings": "payments is degraded. Error rate 14.7%, memory 93%, CPU 88%."
+      }
+    },
+    {
+      "actor": "policy_engine",
+      "event": "risk_assessed",
+      "payload": {
+        "actions": [
+          {
+            "id": "a1",
+            "args": {
+              "service": "payments"
+            },
+            "risk": "high",
+            "tool": "restart_service",
+            "status": "pending_approval",
+            "risk_reason": "write action on protected service 'payments'"
+          }
+        ]
+      }
+    },
+    {
+      "actor": "demo-reviewer",
+      "event": "human_decision",
+      "payload": {
+        "final": {
+          "a1": "approved"
+        },
+        "comment": "",
+        "approved": [
+          "a1"
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "actor": "executor",
+      "event": "action_executed",
+      "payload": {
+        "id": "a1",
+        "args": {
+          "service": "payments"
+        },
+        "tool": "restart_service",
+        "result": "{\n  \"service\": \"payments\",\n  \"result\": \"restarted\",\n  \"status\": \"healthy\"\n}",
+        "status": "executed",
+        "approved_by": "demo-reviewer"
+      }
+    },
+    {
+      "actor": "auditor",
+      "event": "final_report",
+      "payload": {
+        "report": "Recorded facts \u00b7 payments is degraded. Error rate 14.7%, memory 93%, CPU 88%. Action outcome: executed."
+      }
+    }
+  ],
+  "reject": [
+    {
+      "actor": "demo-operator",
+      "event": "run_created",
+      "payload": {
+        "task": "payments service health check"
+      }
+    },
+    {
+      "actor": "triage_agent",
+      "event": "triage",
+      "payload": {
+        "kind": "incident",
+        "focus": "Review metrics for payments"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "tool_call",
+      "payload": {
+        "args": {
+          "service": "payments"
+        },
+        "tool": "get_metrics",
+        "result": "{\n  \"service\": \"payments\",\n  \"status\": \"degraded\",\n  \"replicas\": 2,\n  \"cpu\": 88,\n  \"mem\": 93,\n  \"error_rate\": 14.7\n}"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "plan_proposed",
+      "payload": {
+        "actions": [
+          {
+            "args": {
+              "service": "payments"
+            },
+            "tool": "restart_service",
+            "rationale": "Simulate a rolling restart for the degraded service. Review the error rate and memory pressure first."
+          }
+        ],
+        "findings": "payments is degraded. Error rate 14.7%, memory 93%, CPU 88%."
+      }
+    },
+    {
+      "actor": "policy_engine",
+      "event": "risk_assessed",
+      "payload": {
+        "actions": [
+          {
+            "id": "a1",
+            "args": {
+              "service": "payments"
+            },
+            "risk": "high",
+            "tool": "restart_service",
+            "status": "pending_approval",
+            "risk_reason": "write action on protected service 'payments'"
+          }
+        ]
+      }
+    },
+    {
+      "actor": "demo-reviewer",
+      "event": "human_decision",
+      "payload": {
+        "final": {
+          "a1": "rejected"
+        },
+        "comment": "",
+        "approved": [],
+        "rejected": [
+          "a1"
+        ]
+      }
+    },
+    {
+      "actor": "auditor",
+      "event": "final_report",
+      "payload": {
+        "report": "Recorded facts \u00b7 payments is degraded. Error rate 14.7%, memory 93%, CPU 88%. Action outcome: rejected."
+      }
+    }
+  ],
+  "search": [
+    {
+      "actor": "demo-operator",
+      "event": "run_created",
+      "payload": {
+        "task": "search service health check"
+      }
+    },
+    {
+      "actor": "triage_agent",
+      "event": "triage",
+      "payload": {
+        "kind": "general",
+        "focus": "Review metrics for search"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "tool_call",
+      "payload": {
+        "args": {
+          "service": "search"
+        },
+        "tool": "get_metrics",
+        "result": "{\n  \"service\": \"search\",\n  \"status\": \"healthy\",\n  \"replicas\": 2,\n  \"cpu\": 52,\n  \"mem\": 61,\n  \"error_rate\": 0.4\n}"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "plan_proposed",
+      "payload": {
+        "actions": [],
+        "findings": "search is healthy. Error rate 0.4%, memory 61%, CPU 52%."
+      }
+    },
+    {
+      "actor": "policy_engine",
+      "event": "risk_assessed",
+      "payload": {
+        "actions": []
+      }
+    },
+    {
+      "actor": "auditor",
+      "event": "final_report",
+      "payload": {
+        "report": "Recorded facts \u00b7 search is healthy. Error rate 0.4%, memory 61%, CPU 52%. Action outcome: no action needed."
+      }
+    }
+  ],
+  "worker": [
+    {
+      "actor": "demo-operator",
+      "event": "run_created",
+      "payload": {
+        "task": "worker service health check"
+      }
+    },
+    {
+      "actor": "triage_agent",
+      "event": "triage",
+      "payload": {
+        "kind": "general",
+        "focus": "Review metrics for worker"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "tool_call",
+      "payload": {
+        "args": {
+          "service": "worker"
+        },
+        "tool": "get_metrics",
+        "result": "{\n  \"service\": \"worker\",\n  \"status\": \"healthy\",\n  \"replicas\": 4,\n  \"cpu\": 35,\n  \"mem\": 48,\n  \"error_rate\": 0.1\n}"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "plan_proposed",
+      "payload": {
+        "actions": [],
+        "findings": "worker is healthy. Error rate 0.1%, memory 48%, CPU 35%."
+      }
+    },
+    {
+      "actor": "policy_engine",
+      "event": "risk_assessed",
+      "payload": {
+        "actions": []
+      }
+    },
+    {
+      "actor": "auditor",
+      "event": "final_report",
+      "payload": {
+        "report": "Recorded facts \u00b7 worker is healthy. Error rate 0.1%, memory 48%, CPU 35%. Action outcome: no action needed."
+      }
+    }
+  ],
+  "api-gateway": [
+    {
+      "actor": "demo-operator",
+      "event": "run_created",
+      "payload": {
+        "task": "api-gateway service health check"
+      }
+    },
+    {
+      "actor": "triage_agent",
+      "event": "triage",
+      "payload": {
+        "kind": "general",
+        "focus": "Review metrics for api-gateway"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "tool_call",
+      "payload": {
+        "args": {
+          "service": "api-gateway"
+        },
+        "tool": "get_metrics",
+        "result": "{\n  \"service\": \"api-gateway\",\n  \"status\": \"healthy\",\n  \"replicas\": 3,\n  \"cpu\": 41,\n  \"mem\": 55,\n  \"error_rate\": 0.2\n}"
+      }
+    },
+    {
+      "actor": "investigator",
+      "event": "plan_proposed",
+      "payload": {
+        "actions": [],
+        "findings": "api-gateway is healthy. Error rate 0.2%, memory 55%, CPU 41%."
+      }
+    },
+    {
+      "actor": "policy_engine",
+      "event": "risk_assessed",
+      "payload": {
+        "actions": []
+      }
+    },
+    {
+      "actor": "auditor",
+      "event": "final_report",
+      "payload": {
+        "report": "Recorded facts \u00b7 api-gateway is healthy. Error rate 0.2%, memory 55%, CPU 41%. Action outcome: no action needed."
+      }
+    }
+  ]
+}
