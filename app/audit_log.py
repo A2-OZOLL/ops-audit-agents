@@ -26,10 +26,10 @@ def _norm(payload: dict) -> dict:
 
 def verify_entries(entries: list[dict]) -> dict[str, Any]:
     prev = GENESIS
-    for e in entries:
+    for idx, e in enumerate(entries):
         expected = _hash(prev, e["ts"], e["run_id"], e["event"], e["actor"], e["payload"])
         if e["prev_hash"] != prev or e["hash"] != expected:
-            return {"valid": False, "broken_at_id": e["id"], "checked": entries.index(e)}
+            return {"valid": False, "broken_at_id": e["id"], "checked": idx}
         prev = e["hash"]
     return {"valid": True, "checked": len(entries)}
 
