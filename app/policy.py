@@ -30,11 +30,11 @@ def classify(tool: str, args: dict[str, Any]) -> tuple[str, str, bool]:
         return "high", f"service '{svc}' is not allow-listed", False
     if tool == "scale_service":
         r = args.get("replicas")
-        if not isinstance(r, int) or not 1 <= r <= 10:
+        if isinstance(r, bool) or not isinstance(r, int) or not 1 <= r <= 10:
             return "high", "replicas must be an integer in 1..10", False
     if tool == "purge_old_logs":
         d = args.get("older_than_days")
-        if not isinstance(d, int) or d < 7:
+        if isinstance(d, bool) or not isinstance(d, int) or d < 7:
             return "high", "older_than_days must be an integer >= 7", False
 
     if kind == "read":
