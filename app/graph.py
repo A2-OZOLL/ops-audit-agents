@@ -52,7 +52,10 @@ class State(TypedDict, total=False):
 def build_graph(llm, tools: dict, audit, checkpointer):
     s = get_settings()
     read_tools = [t for n, t in tools.items() if policy.TOOL_POLICY.get(n) == "read"]
-    tool_catalog = "\n".join(f"- {n}: {t.description.splitlines()[0]}" for n, t in tools.items())
+    tool_catalog = "\n".join(
+        f"- {n}: {next(iter((t.description or '').splitlines()), '')}"
+        for n, t in tools.items()
+    )
 
     # ---------------- 1. triage (supervisor) ----------------
     async def triage(state: State):
