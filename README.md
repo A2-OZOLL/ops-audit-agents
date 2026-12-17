@@ -81,6 +81,46 @@ scripts/demo.sh
 
 Swagger UI: http://localhost:8080/docs (use headers `x-api-key` and `x-user`).
 
+### API examples
+
+**Reject a pending action** (requires the `approver` role via `X-API-Key`, and a different `X-User` than the operator who created the run due to the four-eyes rule):
+
+```bash
+curl -s -X POST http://localhost:8080/runs/<run_id>/decision \
+  -H "X-API-Key: ${APPROVER_API_KEY:-dev-approver-key}" \
+  -H "X-User: alice" \
+  -H "Content-Type: application/json" \
+  -d '{"approved": [], "rejected": ["a1"], "comment": "Hold restart until maintenance window"}'
+```
+
+Response (`202 Accepted`):
+
+```json
+{"run_id": "<run_id>", "status": "running"}
+```
+
+Once resumed, `GET /runs/<run_id>` shows action `a1` with `"status": "rejected"` and no write tool is executed.
+
+**Verify the audit hash chain** (allowed for `operator` or `approver` via `X-API-Key`):
+
+```bash
+curl -s http://localhost:8080/audit/verify \
+  -H "X-API-Key: ${OPERATOR_API_KEY:-dev-operator-key}" \
+  -H "X-User: olivia"
+```
+
+Response when intact:
+
+```json
+{"valid": true, "checked": 7}
+```
+
+Response if a row has been tampered with:
+
+```json
+{"valid": false, "broken_at_id": 4, "checked": 3}
+```
+
 ### Models
 | Option | Setting |
 |---|---|
