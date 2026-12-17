@@ -30,9 +30,22 @@ def get_llm() -> ChatOpenAI:
 
 
 def _extract_json(text: str) -> str:
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.S)
-    start, end = text.find("{"), text.rfind("}")
-    return text[start : end + 1] if start != -1 and end > start else text
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.S)
+    decoder = json.JSONDecoder()
+    pos = 0
+    while True:
+        start = cleaned.find("{", pos)
+        if start == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(cleaned, start)
+        except json.JSONDecodeError:
+            pos = start + 1
+            continue
+        if isinstance(obj, dict):
+            return cleaned[start:end]
+        pos = start + 1
+    raise ValueError("no valid JSON object found in model output")
 
 
 async def structured(llm, schema: type[T], system: str, user: str, retries: int = 2) -> T:
