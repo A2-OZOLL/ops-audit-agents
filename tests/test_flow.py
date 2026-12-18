@@ -136,3 +136,49 @@ async def test_read_only_run_skips_approval():
     await graph.ainvoke({"run_id": "t3", "task": "status?"}, cfg)
     snap = await graph.aget_state(cfg)
     assert snap.next == () and snap.values["report"] == "report"
+
+
+async def test_overlapping_approved_and_rejected_id_is_denied():
+    """Default-deny: an action id listed in both approved and rejected must not execute."""
+    replies = [
+        J({"kind": "incident", "focus": "payments"}),
+        AIMessage(content="no tools needed"),
+        J({"findings": "f", "actions": [{"tool": "restart_service", "args": {"service": "worker"}, "rationale": "r"}]}),
+        AIMessage(content="report"),
+    ]
+    graph, audit = await _graph(replies)
+    cfg = {"configurable": {"thread_id": "t4"}}
+    await graph.ainvoke({"run_id": "t4", "task": "check worker"}, cfg)
+    await graph.ainvoke(
+        Command(resume={"approved": ["a1"], "rejected": ["a1"], "reviewer": "alice", "comment": "conflicting"}),
+        cfg,
+    )
+    snap = await graph.aget_state(cfg)
+    assert snap.next == ()
+    assert snap.values["actions"][0]["status"] == "rejected"
+    assert snap.values["actions"][0]["decided_by"] == "alice"
+    trail = await audit.list("t4")
+    assert not any(r["event"] == "action_executed" for r in trail)
+    decision_event = next(r for r in trail if r["event"] == "human_decision")
+    assert decision_event["payload"]["final"] == {"a1": "rejected"}
+
+
+async def test_approving_unknown_action_id_executes_nothing():
+    """Approving an action id that is not pending executes nothing and rejects pending actions."""
+    replies = [
+        J({"kind": "incident", "focus": "payments"}),
+        AIMessage(content="no tools needed"),
+        J({"findings": "f", "actions": [{"tool": "restart_service", "args": {"service": "worker"}, "rationale": "r"}]}),
+        AIMessage(content="report"),
+    ]
+    graph, audit = await _graph(replies)
+    cfg = {"configurable": {"thread_id": "t5"}}
+    await graph.ainvoke({"run_id": "t5", "task": "check worker"}, cfg)
+    await graph.ainvoke(
+        Command(resume={"approved": ["a999"], "rejected": [], "reviewer": "alice"}),
+        cfg,
+    )
+    snap = await graph.aget_state(cfg)
+    assert snap.next == ()
+    assert snap.values["actions"][0]["status"] == "rejected"
+    assert not any(r["event"] == "action_executed" for r in await audit.list("t5"))
