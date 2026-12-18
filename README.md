@@ -59,7 +59,7 @@ not model quality. No model server, MCP process or database is needed.
 
 ### Local demo
 
-Use an isolated machine with Docker Compose and simulated data. Copy the example once and pick one profile. For vLLM use an NVIDIA GPU and set `LLM_BASE_URL=http://vllm:8000/v1` in `.env`.
+Use an isolated machine with Docker Compose and simulated data. Copy the example once, adjust settings as needed (see [Environment variables](#environment-variables)), and pick one profile. For vLLM use an NVIDIA GPU and set `LLM_BASE_URL=http://vllm:8000/v1` in `.env`.
 
 ```bash
 cp -n .env.example .env
@@ -87,6 +87,23 @@ Swagger UI: http://localhost:8080/docs (use headers `x-api-key` and `x-user`).
 | vLLM + Qwen2.5-14B (AWQ, ~10 GB VRAM) | `--tool-call-parser hermes`, `LLM_MODEL=Qwen/Qwen2.5-14B-Instruct-AWQ` |
 | vLLM + Llama-3.1-8B | `--tool-call-parser llama3_json`, `LLM_MODEL=meta-llama/Llama-3.1-8B-Instruct` |
 | Ollama | `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_MODEL=qwen2.5:14b` or `llama3.1:8b` |
+
+### Environment variables
+
+All runtime settings are loaded from the environment or `.env` via `app/config.py` (`Settings`):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LLM_BASE_URL` | `http://localhost:8000/v1` | OpenAI-compatible inference endpoint (vLLM or Ollama). |
+| `LLM_MODEL` | `Qwen/Qwen2.5-14B-Instruct-AWQ` | Model name sent to the inference endpoint. |
+| `LLM_API_KEY` | `EMPTY` | API key for the inference endpoint (local servers accept `EMPTY`). |
+| `LLM_TEMPERATURE` | `0.0` | Sampling temperature passed to `ChatOpenAI`. |
+| `DATABASE_URL` | `postgresql://ops:ops@localhost:5432/opsaudit` | PostgreSQL connection string for runs, checkpoints, and the audit log. |
+| `MCP_SERVER_URL` | `""` (empty) | Streamable-HTTP MCP server URL; when empty, the bundled server is spawned over stdio. |
+| `MCP_SERVER_PATH` | `mcp_servers/ops_tools_server.py` | Path to the local MCP server script used in stdio mode. |
+| `OPERATOR_API_KEY` | `dev-operator-key` | Placeholder key granting the `operator` role (replace before any non-local use). |
+| `APPROVER_API_KEY` | `dev-approver-key` | Placeholder key granting the `approver` role (replace before any non-local use). |
+| `MAX_TOOL_STEPS` | `6` | Maximum investigator read-only tool call iterations per run. |
 
 ## Test coverage and limitations
 - Verified (pytest): full graph, interrupt/resume, default-deny, hallucinated-tool rejection, arg validation,
