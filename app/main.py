@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app import db
 from app.audit_log import PgAuditStore
@@ -45,6 +45,13 @@ def require(*roles: str):
 
 class NewRun(BaseModel):
     task: str
+
+    @field_validator("task")
+    @classmethod
+    def task_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("task must not be empty or whitespace only")
+        return value
 
 
 class Decision(BaseModel):
